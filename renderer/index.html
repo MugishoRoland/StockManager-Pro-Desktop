@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b32">
+<title>StockManager Pro</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div><h1>StockManager <span>Pro Local</span></h1><small>Gestion de stock hors connexion</small></div><button id="logout" class="ghost hidden">Déconnexion</button></header>
+<main>
+<section id="login" class="panel narrow">
+  <h2>Connexion</h2>
+  <p class="muted">Accès local à cet appareil</p>
+  <label>Utilisateur<select id="loginUser"><option value="vendeur01">Pascal — Vendeur</option><option value="gestionnaire01">David — Gestionnaire</option><option value="admin01">Roland — Administrateur</option></select></label>
+  <label>Mot de passe<input id="loginPassword" type="password" autocomplete="current-password" placeholder="Mot de passe"></label>
+  <button id="loginBtn">Se connecter</button><p id="loginMessage" class="message"></p>
+  <p id="setupHint" class="muted tiny"></p>
+</section>
+
+<section id="firstSetup" class="panel narrow hidden">
+  <h2>Première configuration</h2>
+  <p>Roland doit définir les mots de passe initiaux des trois comptes. Conservez-les en lieu sûr.</p>
+  <label>Mot de passe de Roland (administrateur)<input id="pwAdmin" type="password" minlength="8" placeholder="8 caractères minimum"></label>
+  <label>Confirmer le mot de passe de Roland<input id="pwAdmin2" type="password"></label>
+  <label>Mot de passe de Pascal (vendeur)<input id="pwSeller" type="password" minlength="8"></label>
+  <label>Mot de passe de David (gestionnaire)<input id="pwManager" type="password" minlength="8"></label>
+  <button id="setupBtn">Enregistrer les mots de passe</button><p id="setupMessage" class="message"></p>
+</section>
+
+<section id="app" class="hidden">
+  <div class="welcome panel"><div><h2 id="welcomeTitle"></h2><p id="roleText" class="muted"></p></div><span class="offline">LOCAL • HORS LIGNE</span></div>
+  <nav id="tabs"></nav>
+  <section id="dashboard" class="panel view">
+    <h2>Tableau de bord</h2>
+    <div class="row"><span id="lastRefresh" class="muted tiny"></span> <button id="refreshBtn" type="button" class="secondary">Actualiser</button></div>
+    <div class="stats"><article><small>Produits</small><strong id="statProducts">0</strong></article><article><small>Unités en stock</small><strong id="statUnits">0</strong></article><article><small>Valeur du stock</small><strong id="statValue">0</strong></article><article><small>Stock faible</small><strong id="statLow">0</strong></article><article><small>Ruptures de stock</small><strong id="statOut">0</strong></article><article><small>Crédits à encaisser</small><strong id="statCredit">0</strong></article></div>
+    <div id="profitBox" class="profitOnly"><h3>Bénéfices (visibles seulement par le gestionnaire et l'administrateur)</h3><div class="stats"><article><small>Bénéfice attendu du stock restant</small><strong id="statProfitStock">0</strong></article><article><small>Bénéfice déjà réalisé (ventes)</small><strong id="statProfitDone">0</strong></article><article><small>Bénéfice total (stock + ventes)</small><strong id="statProfitTotal">0</strong></article></div></div>
+    <h3>Ruptures de stock (stock épuisé)</h3><div id="outStock"></div>
+    <h3>Stock faible</h3><div id="lowStock"></div>
+    <p id="backupReminder" class="warning hidden"></p>
+  </section>
+  <section id="products" class="panel view hidden">
+    <h2>Produits</h2>
+    <form id="productForm" class="formgrid"><label>Nom du produit<input id="productName" required></label><label>Unité<input id="productUnit" placeholder="pièce, kg, carton…" value="pièce"></label><label>Prix d'achat<input id="productCost" type="number" min="0" step="0.01" required></label><label>Prix de vente<input id="productPrice" type="number" min="0" step="0.01" value="0" required></label><label>Devise du prix<select id="productCurrency"><option value="CDF">CDF (franc congolais)</option><option value="USD">USD (dollar américain)</option></select></label><label>Seuil d'alerte<input id="productThreshold" type="number" min="0" step="1" value="5"></label><input type="hidden" id="productEditId"><button id="productSubmit">Ajouter le produit</button><button type="button" id="productCancel" class="secondary hidden">Annuler la modification</button></form>
+    <div class="tablewrap"><table><thead><tr><th>Produit</th><th>Stock</th><th>Prix d'achat</th><th>Prix de vente</th><th>Bénéfice unitaire</th><th>Bénéfice du stock</th><th>Seuil</th><th>État</th><th>Action</th></tr></thead><tbody id="productRows"></tbody></table></div>
+    <button id="exportStock" type="button" class="secondary">Exporter l'état du stock (CSV/Excel)</button>
+  </section>
+  <section id="movement" class="panel view hidden">
+    <h2>Entrées et sorties</h2>
+    <form id="movementForm" class="formgrid"><label>Produit<select id="movementProduct" required></select></label><label>Type<select id="movementType"><option value="in">Entrée en stock</option><option value="out">Sortie diverse</option></select></label><label>Quantité<input id="movementQty" type="number" min="1" step="1" required></label><label>Motif<input id="movementNote" placeholder="Approvisionnement, casse…"></label><button>Enregistrer le mouvement</button></form>
+  </section>
+  <section id="sales" class="panel view hidden">
+    <h2 id="salesTitle">Vente</h2>
+    <div id="salesReadOnly" class="warning hidden"><strong>Consultation uniquement.</strong> Ce compte ne peut pas enregistrer de vente. <button type="button" id="viewAllSales" class="secondary">Voir toutes les ventes (historique)</button></div>
+    <form id="saleForm" class="formgrid"><label>Produit<select id="saleProduct" required></select></label><label>Quantité<input id="saleQty" type="number" min="1" step="1" required></label><label>Prix unitaire — fixé par le gestionnaire<input id="salePrice" readonly tabindex="-1"></label><label>Total à payer<input id="saleTotal" readonly tabindex="-1"></label><label>Paiement<select id="salePayment"><option value="cash">Comptant (payé maintenant)</option><option value="credit">À crédit (le client paiera plus tard)</option></select></label><label>Client (obligatoire si vente à crédit)<input id="saleClient" autocomplete="off"></label><button>Enregistrer la vente et le reçu</button></form>
+    <label class="inline sellOnly"><input type="checkbox" id="autoPrint"> Imprimer le reçu automatiquement après chaque vente</label>
+    <div id="receipt" class="receipt hidden"></div>
+    <h3>Ventes du jour</h3><p id="todayTotal" class="muted"></p>
+    <div class="tablewrap"><table><thead><tr><th>Heure</th><th>Produit</th><th>Quantité</th><th>Total</th><th>Client</th><th>Paiement</th><th class="profitOnly">Bénéfice</th><th>Vendeur</th><th>Reçu</th></tr></thead><tbody id="todayRows"></tbody></table></div>
+    <h3>Quantités vendues par produit</h3><div class="tablewrap"><table><thead><tr><th>Produit</th><th>Vendu aujourd'hui</th><th>Total vendu</th><th>Stock restant</th></tr></thead><tbody id="soldRows"></tbody></table></div>
+  </section>
+  <section id="credits" class="panel view hidden">
+    <h2>Ventes à crédit</h2>
+    <p id="creditSummary" class="muted"></p>
+    <div class="formgrid"><label>Rechercher un client<input id="creditSearch" placeholder="Nom du client" autocomplete="off"></label><label class="inline"><input type="checkbox" id="creditShowPaid"> Afficher aussi les crédits déjà payés</label></div>
+    <div class="tablewrap"><table><thead><tr><th>Date</th><th>Heure</th><th>Client</th><th>Produit</th><th>Quantité</th><th>Montant dû</th><th>Vendeur</th><th>État / action</th></tr></thead><tbody id="creditRows"></tbody></table></div>
+    <h3>Total dû par client</h3><div id="creditByClient"></div>
+    <p class="muted tiny">Quand le client a payé, le gestionnaire appuie sur « Client a payé » : le crédit disparaît de la liste des crédits en cours, mais le nom du client et la vente restent toujours dans l'historique.</p>
+  </section>
+  <section id="history" class="panel view hidden">
+    <h2>Historique des mouvements</h2><form id="filterBar" class="formgrid filters" onsubmit="return false"><label>Du<input id="fFrom" type="date"></label><label>Au<input id="fTo" type="date"></label><label>Produit<select id="fProduct"><option value="">Tous les produits</option></select></label><label>Type<select id="fType"><option value="">Tous</option><option value="vente">Ventes</option><option value="in">Entrées</option><option value="out">Sorties diverses</option></select></label><label>Paiement<select id="fPay"><option value="">Tous</option><option value="cash">Comptant</option><option value="credit_open">Crédit en cours</option><option value="credit_paid">Crédit payé</option></select></label><button type="button" id="fToday" class="secondary">Aujourd'hui</button><button type="button" id="fReset" class="secondary">Réinitialiser</button></form>
+    <p id="filterSummary" class="muted"></p>
+    <div class="tablewrap"><table><thead><tr><th>Date</th><th>Heure</th><th>Type</th><th>Produit</th><th>Quantité</th><th>Client</th><th>Paiement</th><th>Détail</th><th class="profitOnly">Bénéfice</th><th>Utilisateur</th><th>Reçu</th></tr></thead><tbody id="historyRows"></tbody></table></div>
+    <button id="exportCsv" class="secondary">Exporter l'historique affiché (CSV/Excel)</button>
+    <div class="row"><button id="shareWa" type="button">Partager sur WhatsApp</button><button id="shareMail" type="button" class="secondary">Envoyer par Gmail / e-mail</button><button id="shareFile" type="button" class="secondary">Partager le fichier complet</button><button id="shareSales" type="button" class="sellOnly">Envoyer mes ventes au gestionnaire</button></div>
+    <p class="muted tiny">WhatsApp et e-mail envoient un résumé des lignes affichées (les plus récentes si la liste est longue). « Partager le fichier complet » envoie tout le CSV.</p>
+  </section>
+  <section id="admin" class="panel view hidden">
+    <h2>Administration des comptes</h2><p class="muted">Réservé à Roland. Les mots de passe sont stockés sous forme de dérivés cryptographiques dans ce navigateur.</p>
+    <form id="passwordForm" class="formgrid"><label>Compte à modifier<select id="targetUser"><option value="vendeur01">Pascal — vendeur</option><option value="gestionnaire01">David — gestionnaire</option><option value="admin01">Roland — administrateur</option></select></label><label>Nouveau mot de passe<input id="newPassword" type="password" minlength="8" required></label><label>Confirmer<input id="newPassword2" type="password" minlength="8" required></label><button>Modifier le mot de passe</button></form>
+    <h3>Changer le nom d'un compte</h3>
+    <form id="shopForm" class="formgrid"><label>Nom de la boutique (sur les reçus)<input id="shopName" maxlength="40"></label><label>Téléphone / adresse (facultatif)<input id="shopInfo" maxlength="60"></label><button>Enregistrer pour les reçus</button></form>
+    <form id="nameForm" class="formgrid"><label>Compte<select id="nameTarget"><option value="vendeur01">Pascal</option><option value="gestionnaire01">David</option><option value="admin01">Roland</option></select></label><label>Nouveau nom<input id="newName" maxlength="40" required></label><button>Modifier le nom</button></form>
+    <p class="muted tiny">Le nom s'affiche à la connexion, sur les reçus et dans l'historique des nouvelles opérations. Les anciennes lignes de l'historique gardent le nom d'origine. Les identifiants de connexion (vendeur01, gestionnaire01, admin01) ne changent pas.</p>
+    <h3>Réinitialiser les données</h3>
+    <p class="muted">Efface tous les produits, les ventes et l'historique de <b>cet appareil</b>. Les comptes (noms et mots de passe) sont conservés. Une sauvegarde est téléchargée automatiquement avant l'effacement. Utile après la période de test.</p>
+    <button id="resetData" type="button" class="danger">Réinitialiser les données de cet appareil</button>
+    <div class="warning"><strong>Important :</strong> les données sont propres à cet appareil et à ce navigateur. Effacer les données du navigateur peut supprimer le stock et les comptes. Faites régulièrement un export.</div>
+  </section>
+  <section id="backup" class="panel view hidden">
+    <h2>Sauvegarde<span id="restoreTitle"> et restauration</span></h2>
+    <p id="backupInfo" class="muted backupOnly">Aucune sauvegarde enregistrée sur cet appareil.</p>
+    <label class="inline adminOnly"><input type="checkbox" id="backupWithAccounts"> Inclure les mots de passe (comptes) dans le fichier</label>
+    <div class="row backupOnly"><button id="backupBtn" type="button">Sauvegarder (télécharger)</button> <button id="shareBackupBtn" type="button" class="secondary">Envoyer la sauvegarde…</button></div>
+    <div class="profitOnly">
+      <h3>Recevoir les ventes d'un vendeur</h3>
+      <label>Fichier de ventes reçu (WhatsApp, Gmail…)<input id="salesFile" type="file" accept="*/*"></label>
+      <button id="importSales" type="button">Ajouter ces ventes dans mon application</button>
+      <p class="muted tiny">Les ventes sont ajoutées à l'historique, le stock est diminué, et les bénéfices sont calculés avec vos prix d'achat. Une vente déjà reçue n'est jamais ajoutée deux fois : vous pouvez réimporter le même fichier sans danger.</p>
+    </div>
+    <div class="adminOnly">
+      <h3>Base de données Excel</h3>
+      <p class="muted">Toutes les données sont enregistrées automatiquement dans ce fichier Excel :<br><b id="dbPath">…</b></p>
+      <button id="openDbFolder" type="button" class="secondary">Ouvrir le dossier du fichier Excel</button>
+      <p class="muted tiny">Vous pouvez ouvrir le fichier avec Excel pour consulter ou analyser les données, mais fermez-le avant de continuer à vendre : tant qu'il est ouvert dans Excel, l'application ne peut pas y enregistrer. Ne supprimez ni ne renommez les colonnes. Une copie automatique est faite à chaque démarrage.</p>
+    </div>
+    <div class="adminOnly">
+      <h3>Restauration</h3>
+      <label>Restaurer depuis un fichier de sauvegarde (.json)<input id="restoreFile" type="file" accept=".json,application/json"></label>
+      <button id="restoreBtn" type="button" class="secondary">Restaurer la sauvegarde</button>
+      <p class="muted tiny">La restauration remplace les produits et l'historique de cet appareil. Le fichier peut aussi servir à copier les données vers un autre appareil. Réservé à Roland.</p>
+    </div>
+    <div class="adminOnly">
+      <h3>Comptes : copier vers un autre appareil</h3>
+      <p class="muted tiny">Chaque appareil a ses propres comptes. Cet outil copie les noms et les mots de passe des trois comptes vers un autre appareil, sans toucher au stock. Sur l'autre appareil, connectez-vous en administrateur, puis importez le fichier. Gardez ce fichier confidentiel.</p>
+      <div class="row"><button id="exportAccounts" type="button">Exporter les comptes</button></div>
+      <label>Importer un fichier de comptes (.json)<input id="accountsFile" type="file" accept=".json,application/json"></label>
+      <button id="importAccounts" type="button" class="secondary">Importer les comptes</button>
+    </div>
+    <div class="warning"><strong>Conseil :</strong> sauvegardez en fin de journée et envoyez le fichier hors de l'appareil (WhatsApp, e-mail). Effacer les données du navigateur supprime tout le stock.</div>
+  </section>
+  <p id="appMessage" class="message"></p>
+</section>
+</main>
+<footer>StockManager Pro Desktop · Version 3.3 · Base de données : fichier Excel</footer>
+<div id="modal" class="modal hidden"><div class="modalbox"><p id="modalText"></p><label id="modalWordWrap" class="hidden">Tapez <b id="modalWordHint"></b> pour confirmer<input id="modalWord" autocomplete="off" autocapitalize="characters"></label><div class="row"><button id="modalOk" type="button" class="danger">Confirmer</button><button id="modalCancel" type="button" class="secondary">Annuler</button></div></div></div>
+<div id="printArea"></div>
+<div id="dbStatus" class="dbStatus hidden"></div>
+<script src="desktop-db.js"></script>
+<script src="app.js"></script>
+</body></html>
