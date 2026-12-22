@@ -10,6 +10,7 @@ const { buildWorkbook, parseData } = require("../xlsx-io");
     movements: [
       { id: "m1", date: "2026-12-22T09:31:01.000Z", type: "vente", productId: "p1", product: "Sucre & <Lait> \"A\"", qty: 3, note: "Client : Jean ; À crédit", user: "Pascal", total: 6000, currency: "CDF", payment: "credit", client: "  Jean   Kasongo ", paid: true, paidAt: "2026-12-23T08:00:00.000Z", paidBy: "David", cost: 1500, profit: 1500 },
       { id: "m2", date: "2026-12-22T10:00:00.000Z", type: "vente", productId: "p2", product: "Riz", qty: 1, note: "", user: "Pascal", total: 1.25, currency: "USD", payment: "cash", client: "", paid: undefined },
+      { id: "m5", date: "2026-12-22T12:00:00.000Z", type: "out", productId: "p1", product: "Sucre", qty: 2, note: "casse", user: "David", cost: 1500, loss: 3000, currency: "CDF" },
       { id: "m3", date: "2026-12-21T10:00:00.000Z", type: "in", productId: "p1", product: "Sucre", qty: 50, note: "Approvisionnement", user: "David" },
       { id: "m4", date: "2026-12-22T11:00:00.000Z", type: "vente", productId: "p1", product: "Sucre", qty: 1, user: "Pascal", total: 2000, currency: "CDF", payment: "credit", client: "123", paid: false }
     ],
@@ -25,6 +26,7 @@ const { buildWorkbook, parseData } = require("../xlsx-io");
   assert.strictEqual("cost" in P.p2, false, "produit sans prix d'achat doit rester sans cost");
   assert.strictEqual(M.m1.paid, true); assert.strictEqual(M.m1.client, "  Jean   Kasongo "); assert.strictEqual(M.m1.profit, 1500);
   assert.strictEqual("paid" in M.m2, false); assert.strictEqual("client" in M.m2, false);
+  assert.strictEqual(M.m5.loss, 3000); assert.strictEqual(M.m5.cost, 1500);
   assert.strictEqual(M.m3.type, "in"); assert.strictEqual("payment" in M.m3, false);
   assert.strictEqual(M.m4.paid, false); assert.strictEqual(M.m4.client, "123"); assert.strictEqual(typeof M.m4.client, "string");
   assert.deepStrictEqual(back.settings, data.settings);

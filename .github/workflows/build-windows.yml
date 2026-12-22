@@ -20,10 +20,8 @@ jobs:
         with:
           name: StockManagerPro-Setup
           path: dist/*.exe
-      - name: Publier l'installateur (page Releases)
+      - name: Publier une version (étiquettes v*)
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.3.0
-          name: StockManager Pro 3.3.0 pour Windows
-          body: "Installateur Windows 10 et 11. Téléchargez StockManagerPro-Setup-3.3.0.exe puis double-cliquez dessus."
           files: dist/*.exe

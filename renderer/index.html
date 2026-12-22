@@ -36,7 +36,7 @@
     <h2>Tableau de bord</h2>
     <div class="row"><span id="lastRefresh" class="muted tiny"></span> <button id="refreshBtn" type="button" class="secondary">Actualiser</button></div>
     <div class="stats"><article><small>Produits</small><strong id="statProducts">0</strong></article><article><small>Unités en stock</small><strong id="statUnits">0</strong></article><article><small>Valeur du stock</small><strong id="statValue">0</strong></article><article><small>Stock faible</small><strong id="statLow">0</strong></article><article><small>Ruptures de stock</small><strong id="statOut">0</strong></article><article><small>Crédits à encaisser</small><strong id="statCredit">0</strong></article></div>
-    <div id="profitBox" class="profitOnly"><h3>Bénéfices (visibles seulement par le gestionnaire et l'administrateur)</h3><div class="stats"><article><small>Bénéfice attendu du stock restant</small><strong id="statProfitStock">0</strong></article><article><small>Bénéfice déjà réalisé (ventes)</small><strong id="statProfitDone">0</strong></article><article><small>Bénéfice total (stock + ventes)</small><strong id="statProfitTotal">0</strong></article></div></div>
+    <div id="profitBox" class="profitOnly"><h3>Bénéfices (visibles seulement par le gestionnaire et l'administrateur)</h3><div class="stats"><article><small>Bénéfice attendu du stock restant</small><strong id="statProfitStock">0</strong></article><article><small>Bénéfice déjà réalisé (ventes)</small><strong id="statProfitDone">0</strong></article><article><small>Bénéfice total (stock + ventes)</small><strong id="statProfitTotal">0</strong></article><article><small>Pertes (casse, sorties diverses)</small><strong id="statLoss">0</strong></article><article><small>Bénéfice net réalisé (ventes − pertes)</small><strong id="statProfitNet">0</strong></article></div></div>
     <h3>Ruptures de stock (stock épuisé)</h3><div id="outStock"></div>
     <h3>Stock faible</h3><div id="lowStock"></div>
     <p id="backupReminder" class="warning hidden"></p>
@@ -124,7 +124,7 @@
   <p id="appMessage" class="message"></p>
 </section>
 </main>
-<footer>StockManager Pro Desktop · Version 3.3 · Base de données : fichier Excel</footer>
+<footer>StockManager Pro Desktop · Version 3.4 · Base de données : fichier Excel</footer>
 <div id="modal" class="modal hidden"><div class="modalbox"><p id="modalText"></p><label id="modalWordWrap" class="hidden">Tapez <b id="modalWordHint"></b> pour confirmer<input id="modalWord" autocomplete="off" autocapitalize="characters"></label><div class="row"><button id="modalOk" type="button" class="danger">Confirmer</button><button id="modalCancel" type="button" class="secondary">Annuler</button></div></div></div>
 <div id="printArea"></div>
 <div id="dbStatus" class="dbStatus hidden"></div>

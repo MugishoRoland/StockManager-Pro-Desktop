@@ -1,10 +1,10 @@
 # StockManager Pro Desktop (base de données Excel)
 
-Version pour ordinateur Windows de StockManager Pro. Mêmes fonctions que la version web 3.3 : rôles (vendeur, gestionnaire, administrateur), prix d'achat et bénéfices réservés au gestionnaire/administrateur, ventes à crédit, reçus imprimables (80 mm), échange de ventes par fichier, sauvegarde JSON. **La base de données est un fichier Excel.**
+Version pour ordinateur Windows de StockManager Pro. Mêmes fonctions que la version web 3.4 : rôles (vendeur, gestionnaire, administrateur), prix d'achat et bénéfices réservés au gestionnaire/administrateur, ventes à crédit, reçus imprimables (80 mm), échange de ventes par fichier, sauvegarde JSON. **La base de données est un fichier Excel.**
 
 ## Installer
 1. Ouvrez l'onglet **Actions** du dépôt, puis le dernier « Construire le .exe Windows », et téléchargez **StockManagerPro-Setup** (ou la page **Releases** si une version est publiée).
-2. Double-cliquez sur `StockManagerPro-Setup-3.3.0.exe` et suivez l'installation.
+2. Double-cliquez sur `StockManagerPro-Setup-3.4.0.exe` et suivez l'installation.
 3. Au premier lancement, créez les 3 mots de passe, comme dans la version web.
 
 ## Où sont les données ?
