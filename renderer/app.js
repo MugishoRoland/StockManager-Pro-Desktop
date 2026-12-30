@@ -179,7 +179,10 @@ let SHOP={name:"",info:""};
 async function loadShop(){const r=await get("settings","shop");if(r&&r.value)SHOP={name:r.value.name||"",info:r.value.info||""}}
 function receiptHtml(m,unit){const q=Number(m.qty),cur=curOf(m),total=Number(m.total)||0,price=q?total/q:0,credit=m.payment==="credit",client=clientOf(m);
   return `<h3>${escapeHtml(SHOP.name||"StockManager Pro Local")}</h3>${SHOP.info?`<p class="c">${escapeHtml(SHOP.info)}</p>`:""}<p class="c"><b>${credit?"REÇU — VENTE À CRÉDIT":"REÇU DE VENTE"}</b></p><hr><p>Reçu : ${String(m.id).slice(0,8).toUpperCase()}<br>Date : ${fmtDate(m.date)} ${fmtTime(m.date)}<br>Client : ${escapeHtml(client||"Non précisé")}</p><hr><p>${escapeHtml(m.product)}<br>${q}${unit?" "+escapeHtml(unit):""} × ${money(price,cur)}</p><p><b>TOTAL : ${money(total,cur)}</b></p>${credit?`<p><b>${m.paid?"Crédit payé le "+fmtDate(m.paidAt):"À CRÉDIT : montant restant dû "+money(total,cur)}</b></p>`:`<p>Payé comptant</p>`}<hr><p>Vendeur : ${escapeHtml(m.user||"")}</p><p class="c">Merci de votre confiance</p>`}
-function printReceipt(html){$("printArea").innerHTML=html;setTimeout(()=>window.print(),50)}
+function printReceipt(html){
+  if(window.desktopDB&&window.desktopDB.printReceipt){
+    window.desktopDB.printReceipt(html).then(r=>{if(r&&!r.ok&&!/cancel|annul/i.test(String(r.reason||"")))msg("Impression impossible : "+(r.reason||"vérifiez que l'imprimante est installée, allumée et branchée."))}).catch(e=>msg("Impression impossible : "+e.message));return}
+  $("printArea").innerHTML=html;setTimeout(()=>window.print(),50)}
 try{$("autoPrint").checked=localStorage.getItem("autoPrint")==="1"}catch(e){}
 $("autoPrint").onchange=()=>{try{localStorage.setItem("autoPrint",$("autoPrint").checked?"1":"0")}catch(e){}};
 $("shopForm").onsubmit=async e=>{e.preventDefault();if(currentUser!=="admin01")return;SHOP={name:$("shopName").value.trim(),info:$("shopInfo").value.trim()};await put("settings",{key:"shop",value:SHOP});msg("Informations de la boutique enregistrées pour les reçus.")};

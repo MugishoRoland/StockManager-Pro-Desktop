@@ -57,6 +57,17 @@ function buildMenu() {
 
 ipcMain.handle("db:load", () => ({ ...initial, path: store.file }));
 ipcMain.on("db:save", (_e, snap) => store.save(snap));
+const RECEIPT_CSS = "html,body{margin:0;padding:0;background:#fff;color:#000}body{width:72mm;padding:2mm;font:12px/1.35 'Courier New',monospace}h3,p{margin:0 0 4px}h3{text-align:center;font-size:14px}.c{text-align:center}hr{border:0;border-top:1px dashed #000;margin:5px 0}button{display:none}";
+ipcMain.handle("print:receipt", async (_e, html) => {
+  if (typeof html !== "string" || html.length > 20000) return { ok: false, reason: "reçu invalide" };
+  const w = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } });
+  try {
+    const doc = '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'"><style>' + RECEIPT_CSS + "</style></head><body>" + html + "</body></html>";
+    await w.loadURL("data:text/html;charset=utf-8," + encodeURIComponent(doc));
+    return await new Promise(res => w.webContents.print({ silent: false, printBackground: false, margins: { marginType: "none" } }, (ok, reason) => res({ ok, reason })));
+  } catch (e) { return { ok: false, reason: e.message }; }
+  finally { if (!w.isDestroyed()) w.destroy(); }
+});
 ipcMain.handle("db:showFolder", () => { shell.showItemInFolder(store.file); });
 
 app.whenReady().then(async () => {
